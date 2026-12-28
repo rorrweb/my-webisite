@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8e9ec">
+<title>Whenever You Miss Me ♡</title>
+<style>
+:root{--pink:#d88e9d;--ink:#493b40;--soft:#fff8f8}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(160deg,#f8e9ec,#fff9f6 55%,#f3e8ef);color:var(--ink);font-family:Georgia,serif;min-height:100vh;padding:26px 15px}
+main{max-width:520px;margin:0 auto}
+.card{background:#ffffffd9;border:1px solid #efd8de;border-radius:26px;padding:25px 21px;box-shadow:0 14px 40px #8c59631a;text-align:center}
+.eyebrow{font:11px Arial,sans-serif;letter-spacing:3px;text-transform:uppercase;color:#b77a87}
+h1{font-size:clamp(30px,8vw,43px);font-weight:normal;margin:12px 0 8px}
+.sub{font:14px/1.7 Arial,sans-serif;color:#826b71;margin:0 auto 20px;max-width:350px}
+.photo{width:150px;height:150px;border-radius:50%;object-fit:cover;background:#f4e3e7;border:5px solid white;box-shadow:0 5px 20px #8c596329;margin:7px auto 15px;display:block}
+.placeholder{width:150px;height:150px;border-radius:50%;margin:7px auto 15px;background:#f6e5e9;display:grid;place-items:center;font-size:48px;border:5px solid white}
+button,.filebtn{border:0;border-radius:999px;background:#bd7888;color:white;padding:12px 19px;font:14px Arial,sans-serif;cursor:pointer;display:inline-block}
+button.secondary,.filebtn.secondary{background:#f5e8eb;color:#815b65}
+button:disabled{opacity:.45;cursor:not-allowed}
+.section{margin-top:17px;padding:19px 16px;border-radius:20px;background:#fffafa;border:1px solid #f1e2e5}
+h2{font-size:21px;font-weight:normal;margin:0 0 8px}
+p{font:14px/1.75 Arial,sans-serif;color:#755f65}
+audio{width:100%;margin-top:10px}
+textarea,input[type=text]{width:100%;border:1px solid #ead5da;border-radius:13px;padding:12px;font:14px Arial,sans-serif;color:var(--ink);background:white}
+textarea{min-height:90px;resize:vertical}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.small{font:11px/1.6 Arial,sans-serif;color:#987e84}
+.hidden{display:none}
+footer{text-align:center;font:12px Arial,sans-serif;color:#a27d86;padding:22px 0}
+label.filebtn input{display:none}
+</style>
+</head>
+<body>
+<main>
+ <div class="card">
+  <div class="eyebrow">a little piece of me, for you</div>
+  <h1>Whenever You<br>Miss Me ♡</h1>
+  <p class="sub">Kalau kita tak dapat bercakap, bukalah halaman ni. Ada sedikit suara dan kata-kata daripada saya untuk awak.</p>
+  <div id="photoPlaceholder" class="placeholder">♡</div>
+  <img id="photo" class="photo hidden" alt="Our favourite picture">
+  <div class="row">
+   <label class="filebtn secondary">Pilih gambar<input id="photoInput" type="file" accept="image/*"></label>
+  </div>
+  <div class="section">
+   <h2>Tekan bila rindu suara saya 🎧</h2>
+   <p>Rakam suara di sini, atau pilih rakaman yang dah ada.</p>
+   <audio id="player" controls class="hidden"></audio>
+   <div class="row">
+    <button id="recordBtn">● Mula rakam</button>
+    <button id="stopBtn" class="secondary" disabled>Berhenti</button>
+    <label class="filebtn secondary">Pilih audio<input id="audioInput" type="file" accept="audio/*"></label>
+   </div>
+   <p id="recordStatus" class="small">Rakaman dibuat dalam browser. Tekan berhenti untuk simpan fail suara.</p>
+   <a id="downloadAudio" class="hidden" download="suara-untuk-awak.webm">Muat turun rakaman suara</a>
+  </div>
+  <div class="section">
+   <h2>Untuk awak, sayang</h2>
+   <p id="letter">Hai awak. Kalau awak tengah baca ni, saya mungkin tengah jauh atau tak dapat call. Tapi saya tetap ingat awak. Jaga diri elok-elok, makan jangan lupa, dan bila rindu, datanglah dengar suara saya dekat sini. ♡</p>
+  </div>
+  <div class="section">
+   <h2>Nota kecil saya 💌</h2>
+   <textarea id="note" placeholder="Tulis mesej khas untuk dia...">Saya harap hari awak baik-baik je. Walaupun jauh, saya tetap doakan yang baik-baik untuk awak.</textarea>
+   <div class="row"><button id="saveNote">Simpan nota dalam halaman ini</button></div>
+   <p class="small">Nota dan gambar pilihan hanya kekal pada peranti/browser ini. Untuk kongsi dengan dia, ikut panduan selepas muat turun.</p>
+  </div>
+ </div>
+ <footer>made with care ♡</footer>
+</main>
+<script>
+const photoInput=document.getElementById('photoInput'), photo=document.getElementById('photo'), placeholder=document.getElementById('photoPlaceholder');
+photoInput.addEventListener('change',()=>{const f=photoInput.files[0];if(!f)return;photo.src=URL.createObjectURL(f);photo.classList.remove('hidden');placeholder.classList.add('hidden')});
+const audioInput=document.getElementById('audioInput'), player=document.getElementById('player');
+audioInput.addEventListener('change',()=>{const f=audioInput.files[0];if(!f)return;player.src=URL.createObjectURL(f);player.classList.remove('hidden')});
+let recorder,chunks=[];
+const recordBtn=document.getElementById('recordBtn'),stopBtn=document.getElementById('stopBtn'),status=document.getElementById('recordStatus'),download=document.getElementById('downloadAudio');
+recordBtn.addEventListener('click',async()=>{try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];recorder=new MediaRecorder(stream);recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{const blob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});const url=URL.createObjectURL(blob);player.src=url;player.classList.remove('hidden');download.href=url;download.classList.remove('hidden');download.textContent='⬇ Muat turun suara saya';stream.getTracks().forEach(t=>t.stop());status.textContent='Siap! Dengar semula atau muat turun rakaman.'};recorder.start();recordBtn.disabled=true;stopBtn.disabled=false;status.textContent='Sedang merakam... cakap macam biasa.'}catch(e){status.textContent='Mikrofon tak dapat dibuka. Benarkan akses mikrofon pada browser dan cuba lagi.'}});
+stopBtn.addEventListener('click',()=>{if(recorder&&recorder.state!=='inactive'){recorder.stop();recordBtn.disabled=false;stopBtn.disabled=true}});
+document.getElementById('saveNote').addEventListener('click',()=>{const p=document.getElementById('letter');p.textContent=document.getElementById('note').value||'♡';status.textContent='Nota ditukar pada halaman ini.'});
+</script>
+</body>
+</html>
